@@ -15,7 +15,7 @@
 // where the Vox render loads them from. photoUrl below is the stable
 // source URL each photo is fetched from.
 
-import {SCENES} from './scenes';
+import {SCENES} from './scenes.js';
 
 const pexels = (id) =>
   `https://images.pexels.com/photos/${id}/pexels-photo-${id}.jpeg?auto=compress&cs=tinysrgb&w=1400`;
