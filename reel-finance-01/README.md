@@ -1,54 +1,118 @@
-# Reel Finance 01
+# Reel Finance 01 — Tata Steel × APL Apollo Deal
 
-Instagram Reel finance video, vertical 9:16 (1080 x 1920).
+Instagram Reel, vertical 9:16 (1080 × 1920), 30 fps, 108.27 seconds
+(1 minute 48 seconds, matching the voiceover audio).
 
-This one folder holds everything for this video: the source files and the
-Remotion code Muse writes for it. Pull the repository in VS Code, then
-run/render from the repository root.
+This one folder holds everything for this video: source files and the
+Remotion code. The compositions are registered in the repository root
+`src/Root.jsx`, which imports the code from `reel-finance-01/code/`.
+Audio is imported directly from `reel-finance-01/source/audio/`. The
+photos could not be pushed to GitHub as binary files through Muse's
+GitHub tool (tested 2026-12-27: they landed as base64 text and were
+removed), so the render code loads each photo from its stable source
+URL in `code/scenes.js`. Rendering works after pull + install; one
+extra command below also saves the photos into `source/photos/`
+locally.
 
 ## Folder layout
 
 ```text
 reel-finance-01/
   source/
-    script.md        <- Mukesh: paste the full script here
-    audio/           <- Mukesh: upload the voiceover audio here
-    photos/          <- Muse: real photos found from the internet
-    photo-sources.md <- Muse: where each photo came from
-  code/              <- Muse: Remotion code for this reel
+    script.md          <- script (Tenglish)
+    audio/             <- voiceover: APL - TATA.wav
+    photos/            <- 01.jpg … 17.jpg after download step (see below)
+    photo-sources.md   <- where each photo came from + licence
+  code/
+    scenes.js          <- scene timings, headlines, caption cues
+    ReelFinance01.jsx  <- the Remotion component (both versions)
 ```
 
-## Workflow (agreed 2026-12-27)
+## Two versions
 
-Mukesh uploads only two things:
+1. **Full captions** (`ReelFinance01FullCaptions`) — every spoken line
+   appears as captions, synced to the voiceover pauses.
+2. **Main captions only** (`ReelFinance01MainCaptions`) — only the main
+   lines: the hook, ₹28,000 crores, 26.38% stake, the businesses/shares
+   swap, main problem, huge debt + dilution, expensive valuation,
+   investor concerns, 21% / 8.5% stock fall, SEBI review, December 1
+   revised deal, acquisition cancelled + risk removed, stake continues
+   with revised structure, the three lessons, and the closing line.
 
-1. **Script** - paste the full script into `source/script.md`, one line or
-   one idea per line, in the same order as the voiceover. Mark main lines
-   with ** at the start (see the template in that file).
-2. **Audio** - put the voiceover file in `source/audio/`
-   (for example `voiceover.mp3` or `voiceover.wav`).
+Both versions use the same 17 scenes, photos and audio. Only the
+caption layer changes.
 
-Then tell Muse the source is ready. Muse will:
+---
 
-1. Split the script into scenes.
-2. Find a real photo for each scene from the internet - Pexels first, then
-   Pixabay / Unsplash; for a specific company, factory or logo, the
-   company's official site or Wikimedia Commons with its licence checked.
-   No AI-generated images, to save time and credits.
-3. Download the photos into `source/photos/` named in scene order
-   (`01.jpg`, `02.jpg`, ...), preferring portrait, high-resolution images,
-   and record each photo's source in `source/photo-sources.md`.
-4. Write the Remotion code in `code/` and push everything to GitHub.
-5. Mukesh pulls in VS Code and renders.
+## Commands — copy one block at a time
 
-Avoid random Google Images downloads: many are copyrighted or watermarked.
+Run all commands from the repository root folder in the VS Code
+terminal (the folder that contains `package.json`).
 
-## Two versions to build from the same source
+### 1. Pull the latest code
 
-1. **Full captions** - every spoken line appears as captions, synced to
-   the voiceover.
-2. **Main captions only** - only the main/important lines, numbers and
-   key points appear as captions; the rest is voiceover + visuals.
+```sh
+git pull
+```
 
-Both versions use the same scenes, photos and audio. Only the caption
-layer changes.
+### 2. Install packages (first time, or after package.json changes)
+
+```sh
+npm install
+```
+
+You need Node.js installed. The first render also downloads a headless
+Chrome automatically — that is normal, let it finish.
+
+### 3. Download the scene photos into source/photos/
+
+```sh
+node reel-finance-01/code/download-photos.mjs
+```
+
+Saves `01.jpg` … `17.jpg` into `reel-finance-01/source/photos/`.
+(Rendering loads the same photos from their source URLs, so this step
+is for keeping local copies — but run it once so the folder is
+complete.)
+
+### 4. Preview in Remotion Studio (optional)
+
+```sh
+npm run studio
+```
+
+Opens Remotion Studio in the browser. Pick
+`ReelFinance01FullCaptions` or `ReelFinance01MainCaptions` on the
+left and scrub the timeline.
+
+### 5. Render the full-captions version
+
+```sh
+npm run render:reel01-full
+```
+
+Output: `out/reel-finance-01-full-captions.mp4`
+
+### 6. Render the main-captions version
+
+```sh
+npm run render:reel01-main
+```
+
+Output: `out/reel-finance-01-main-captions.mp4`
+
+---
+
+## How the timing was done
+
+The voiceover was analysed for silences/pauses (ffmpeg silencedetect).
+Scene and caption boundaries sit on the actual pauses between spoken
+phrases, matched line by line to `source/script.md` — not spread
+proportionally. See the comment at the top of `code/scenes.js`.
+
+## Photos
+
+Real internet photos only, no AI-generated images: 16 from Pexels
+(Pexels License) and 1 Tata Steel Jamshedpur photo from Wikimedia
+Commons (CC BY-SA 4.0, credit shown on screen in that scene). Full
+list with source pages in `source/photo-sources.md`.

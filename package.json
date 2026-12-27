@@ -1,1 +1,19 @@
-{"dependencies":{"@remotion/cli":"4.0.551","react":"19.3.1","react-dom":"19.3.1","remotion":"4.0.551"},"description":"Tutorial reels made with Remotion (React + CSS), rendered to MP4.","name":"remotion-videos","private":true,"scripts":{"render":"remotion render src/index.js TestReel out/test-reel.mp4","still":"remotion still src/index.js TestReel out/test-reel.png --frame=45","studio":"remotion studio src/index.js"},"version":"1.0.0"}
+{
+  "dependencies": {
+    "@remotion/cli": "4.0.551",
+    "react": "19.3.1",
+    "react-dom": "19.3.1",
+    "remotion": "4.0.551"
+  },
+  "description": "Tutorial reels made with Remotion (React + CSS), rendered to MP4.",
+  "name": "remotion-videos",
+  "private": true,
+  "scripts": {
+    "render": "remotion render src/index.js TestReel out/test-reel.mp4",
+    "still": "remotion still src/index.js TestReel out/test-reel.png --frame=45",
+    "studio": "remotion studio src/index.js",
+    "render:reel01-full": "remotion render src/index.js ReelFinance01FullCaptions out/reel-finance-01-full-captions.mp4",
+    "render:reel01-main": "remotion render src/index.js ReelFinance01MainCaptions out/reel-finance-01-main-captions.mp4"
+  },
+  "version": "1.0.0"
+}
