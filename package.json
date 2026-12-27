@@ -13,7 +13,9 @@
     "still": "remotion still src/index.js TestReel out/test-reel.png --frame=45",
     "studio": "remotion studio src/index.js",
     "render:reel01-full": "remotion render src/index.js ReelFinance01FullCaptions out/reel-finance-01-full-captions.mp4",
-    "render:reel01-main": "remotion render src/index.js ReelFinance01MainCaptions out/reel-finance-01-main-captions.mp4"
+    "render:reel01-main": "remotion render src/index.js ReelFinance01MainCaptions out/reel-finance-01-main-captions.mp4",
+    "render:reel01-vox-full": "remotion render src/index.js ReelFinance01VoxFullCaptions out/reel-finance-01-vox-full-captions.mp4",
+    "render:reel01-vox-main": "remotion render src/index.js ReelFinance01VoxMainCaptions out/reel-finance-01-vox-main-captions.mp4"
   },
   "version": "1.0.0"
 }

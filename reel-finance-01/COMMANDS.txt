@@ -5,8 +5,13 @@ Run every command from the repository root folder in the VS Code
 terminal (the folder that contains package.json).
 Copy one block at a time.
 
-Note: the reel was remade in the numbered-slide UI-card style.
-No photos are used, so there is NO photo-download step anymore.
+There are two visual versions of the same reel:
+  A) Numbered-slide UI-card style (no photos)
+  B) Vox style (paper background, yellow highlighter, annotated
+     real photos, charts) — needs the photo download step (step 4)
+     once before rendering.
+
+Both versions come in full-captions and main-captions flavours.
 
 
 1. PULL THE LATEST CODE
@@ -29,22 +34,56 @@ headless Chrome automatically — that is normal, let it finish.
 
 npm run studio
 
-Opens Remotion Studio in the browser. Pick
-ReelFinance01FullCaptions or ReelFinance01MainCaptions on the
-left and scrub the timeline.
+Opens Remotion Studio in the browser. Pick a composition on the
+left and scrub the timeline:
+  ReelFinance01FullCaptions      (UI-card style, full captions)
+  ReelFinance01MainCaptions      (UI-card style, main captions)
+  ReelFinance01VoxFullCaptions   (Vox style, full captions)
+  ReelFinance01VoxMainCaptions   (Vox style, main captions)
+
+Note: previewing/rendering the Vox version needs the photos from
+step 4 first.
 
 
-4. RENDER THE FULL-CAPTIONS VERSION
------------------------------------
+4. DOWNLOAD THE VOX PHOTOS (once, needs internet)
+-------------------------------------------------
+
+node reel-finance-01/code/download-photos.mjs
+
+Saves 17 photos (01.jpg to 17.jpg) into
+public/reel-finance-01/photos/. The photos are not stored in
+GitHub, so this step is needed once on each computer. After this,
+Vox renders work offline. Skip this step if you only render the
+UI-card style.
+
+
+5. RENDER — UI-CARD STYLE, FULL CAPTIONS
+----------------------------------------
 
 npm run render:reel01-full
 
 Output: out/reel-finance-01-full-captions.mp4
 
 
-5. RENDER THE MAIN-CAPTIONS VERSION
------------------------------------
+6. RENDER — UI-CARD STYLE, MAIN CAPTIONS
+----------------------------------------
 
 npm run render:reel01-main
 
 Output: out/reel-finance-01-main-captions.mp4
+
+
+7. RENDER — VOX STYLE, FULL CAPTIONS
+------------------------------------
+
+npm run render:reel01-vox-full
+
+Output: out/reel-finance-01-vox-full-captions.mp4
+
+
+8. RENDER — VOX STYLE, MAIN CAPTIONS
+------------------------------------
+
+npm run render:reel01-vox-main
+
+Output: out/reel-finance-01-vox-main-captions.mp4

@@ -3,11 +3,13 @@
 Remotion code for the Tata Steel × APL Apollo reel (1080 × 1920, 9:16,
 30 fps, 3249 frames = 108.27s, matching the voiceover).
 
-Remade 2026-12-27 in the numbered-slide UI-card editing style:
-"01 - CHAPTER" label, one big headline, a code-built UI card per
-slide, word-by-word captions. No photos — the old photo version and
-its download step are replaced (`download-photos.mjs` is kept only
-as a leftover and is not needed).
+Two visual versions share the same timings/captions:
+
+- Numbered-slide UI-card style (2026-12-27): "01 - CHAPTER" label,
+  one big headline, a code-built UI card per slide, no photos.
+- Vox-style explainer (2026-12-27 evening): off-white paper
+  background, bold black type, yellow highlighter sweeps, annotated
+  evidence photos, document blocks, self-drawing chart.
 
 ## Files
 
@@ -16,23 +18,43 @@ as a leftover and is not needed).
   type/data, and caption cues. Each cue has `main: true` if it also
   appears in the main-captions version, and an optional shorter
   `mainText`. All card numbers come from `../source/script.md`.
-- `ReelFinance01.jsx` — the component. Imports the audio from
-  `../source/audio/`. Card types: rows/calculation table, stake bar,
-  swap, warning, valuation gauge, checklist, stock-fall chart,
+- `ReelFinance01.jsx` — numbered-slide version. Imports the audio
+  from `../source/audio/`. Card types: rows/calculation table, stake
+  bar, swap, warning, valuation gauge, checklist, stock-fall chart,
   search/review, calendar, cancelled stamp, toggle, final + CTA.
   Exports `ReelFinance01FullCaptions` and `ReelFinance01MainCaptions`.
+- `voxScenes.js` — Vox layer per scene: layout, evidence photo
+  (file name + stable source URL), annotation label, headline word
+  to highlight, document/checklist text. Merged over `scenes.js`.
+- `ReelFinance01Vox.jsx` — Vox version. Layouts: annotated photo,
+  big number, stake bar, swap diagram, warning, document block,
+  checklist, self-drawing chart, calendar, cancelled stamp, final
+  + CTA. Photos load via `staticFile()` from
+  `public/reel-finance-01/photos/` at the repo root. Exports
+  `ReelFinance01VoxFullCaptions` and `ReelFinance01VoxMainCaptions`.
+- `download-photos.mjs` — fetches the 17 Vox photos from their
+  source URLs into `public/reel-finance-01/photos/` (run once,
+  needs internet; photos are not committed to the repo).
 
 The compositions are registered in the repository root `src/Root.jsx`.
 
 ## Design notes
 
-- Dark background, white UI card, accent colour per slide.
-- Segmented slide progress + chapter pill + headline below the
-  Instagram top safe zone (~250px); captions above the bottom safe
-  zone; card values animate with the voice (count-up numbers, rows
-  and checklist items appearing, toggle switching, stamp landing).
-- Key numbers/terms are highlighted yellow in captions; the spoken
-  word is highlighted as the voice reaches it.
+Numbered-slide version: dark background, white UI card, accent
+colour per slide, segmented slide progress.
+
+Vox version: off-white paper background with a faint grid, bold
+black uppercase headlines with a yellow marker sweep over the key
+word, chapter label highlighted at top, evidence photos in white
+frames (slight rotation, hard shadow) with red hand-drawn style
+circle/arrow/label annotations, document blocks with the key phrase
+highlighted, checklist items highlighted in sequence, stock-fall
+lines that draw themselves, minimal black progress bar, small photo
+credit under the Tata Steel Jamshedpur photo (CC BY-SA 4.0).
+
+Both: headline below the Instagram top safe zone, captions above
+the bottom safe zone, values animate with the voice, spoken caption
+word highlighted yellow.
 
 ## Render commands
 
@@ -49,4 +71,22 @@ npm run render:reel01-full
 
 ```sh
 npm run render:reel01-main
+```
+
+### Download Vox photos (once, before Vox renders)
+
+```sh
+node reel-finance-01/code/download-photos.mjs
+```
+
+### Render Vox full captions
+
+```sh
+npm run render:reel01-vox-full
+```
+
+### Render Vox main captions only
+
+```sh
+npm run render:reel01-vox-main
 ```
