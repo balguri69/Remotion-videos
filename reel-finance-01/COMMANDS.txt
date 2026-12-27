@@ -1,0 +1,50 @@
+REEL FINANCE 01 — COMMANDS
+==========================
+
+Run every command from the repository root folder in the VS Code
+terminal (the folder that contains package.json).
+Copy one block at a time.
+
+Note: the reel was remade in the numbered-slide UI-card style.
+No photos are used, so there is NO photo-download step anymore.
+
+
+1. PULL THE LATEST CODE
+-----------------------
+
+git pull
+
+
+2. INSTALL PACKAGES (first time, or after package.json changes)
+----------------------------------------------------------------
+
+npm install
+
+You need Node.js installed. The first render also downloads a
+headless Chrome automatically — that is normal, let it finish.
+
+
+3. PREVIEW IN REMOTION STUDIO (optional)
+----------------------------------------
+
+npm run studio
+
+Opens Remotion Studio in the browser. Pick
+ReelFinance01FullCaptions or ReelFinance01MainCaptions on the
+left and scrub the timeline.
+
+
+4. RENDER THE FULL-CAPTIONS VERSION
+-----------------------------------
+
+npm run render:reel01-full
+
+Output: out/reel-finance-01-full-captions.mp4
+
+
+5. RENDER THE MAIN-CAPTIONS VERSION
+-----------------------------------
+
+npm run render:reel01-main
+
+Output: out/reel-finance-01-main-captions.mp4
