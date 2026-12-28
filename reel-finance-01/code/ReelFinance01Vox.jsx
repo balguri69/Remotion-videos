@@ -791,8 +791,6 @@ const Captions = ({scene, time, mainOnly}) => {
   if (!cue) return null;
   const text = mainOnly && cue.mainText ? cue.mainText : cue.text;
   const words = text.split(/\s+/);
-  const cueProgress = clamp01((time - cue.start) / (cue.end - cue.start));
-  const spoken = Math.floor(cueProgress * words.length);
   return (
     <div
       style={{
@@ -811,7 +809,7 @@ const Captions = ({scene, time, mainOnly}) => {
         <span
           key={i}
           style={{
-            background: i === spoken ? YELLOW : 'rgba(255,255,255,0.85)',
+            background: 'rgba(255,255,255,0.85)',
             padding: '2px 8px',
             boxDecorationBreak: 'clone',
             WebkitBoxDecorationBreak: 'clone',
