@@ -1,0 +1,19 @@
+NIFTY 50 REEL — COMMANDS
+Run these in VS Code terminal, inside the Remotion-videos folder.
+
+STEP 1 — GET THE LATEST CODE
+git pull
+
+STEP 2 — INSTALL PACKAGES (only if needed)
+npm install
+
+STEP 3 — COPY YOUR AUDIO AND IMAGES (run once)
+node nifty-50/code/copy-assets.mjs
+
+Expected result: "Done. Assets ready in public/nifty-50/"
+
+STEP 4 — RENDER THE VIDEO
+npm run render:nifty50
+
+Expected output file:
+out/nifty-50-reel.mp4

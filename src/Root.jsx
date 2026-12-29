@@ -10,6 +10,8 @@ import {
   ReelFinance01VoxMainCaptions,
 } from '../reel-finance-01/code/ReelFinance01Vox';
 import {DURATION_IN_FRAMES, FPS} from '../reel-finance-01/code/scenes';
+import {Nifty50Reel} from '../nifty-50/code/Nifty50';
+import {DURATION_IN_FRAMES as NIFTY_DURATION, FPS as NIFTY_FPS} from '../nifty-50/code/scenes';
 
 export const Root = () => {
   return (
@@ -51,6 +53,14 @@ export const Root = () => {
         component={ReelFinance01VoxMainCaptions}
         durationInFrames={DURATION_IN_FRAMES}
         fps={FPS}
+        width={1080}
+        height={1920}
+      />
+      <Composition
+        id="Nifty50Reel"
+        component={Nifty50Reel}
+        durationInFrames={NIFTY_DURATION}
+        fps={NIFTY_FPS}
         width={1080}
         height={1920}
       />
