@@ -10,7 +10,8 @@ import {
   ReelFinance01VoxMainCaptions,
 } from '../reel-finance-01/code/ReelFinance01Vox';
 import {DURATION_IN_FRAMES, FPS} from '../reel-finance-01/code/scenes';
-import {Nifty50Reel, Nifty50Reel2D, Nifty50ReelPseudo3D} from '../nifty-50/code/Nifty50';
+import {Nifty50Reel, Nifty50ReelPseudo3D} from '../nifty-50/code/Nifty50';
+import {Nifty50Reel2DRefStyle as Nifty50Reel2D} from '../nifty-50/code/Nifty50RefStyle';
 import {DURATION_IN_FRAMES as NIFTY_DURATION, FPS as NIFTY_FPS} from '../nifty-50/code/scenes';
 
 export const Root = () => {
