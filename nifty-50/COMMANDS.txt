@@ -1,5 +1,6 @@
 NIFTY 50 REEL — COMMANDS
 Run these in VS Code terminal, inside the Remotion-videos folder.
+Two versions, same video: 2D (flat) and pseudo-3D (depth/tilt cards).
 
 STEP 1 — GET THE LATEST CODE
 git pull
@@ -7,13 +8,19 @@ git pull
 STEP 2 — INSTALL PACKAGES (only if needed)
 npm install
 
-STEP 3 — COPY YOUR AUDIO AND IMAGES (run once)
+STEP 3 — COPY YOUR AUDIO, IMAGES AND COMPANY LOGOS (run once)
 node nifty-50/code/copy-assets.mjs
 
 Expected result: "Done. Assets ready in public/nifty-50/"
 
-STEP 4 — RENDER THE VIDEO
-npm run render:nifty50
+STEP 4A — RENDER THE 2D VERSION
+npm run render:nifty50-2d
 
 Expected output file:
-out/nifty-50-reel.mp4
+out/nifty-50-reel-2d.mp4
+
+STEP 4B — RENDER THE PSEUDO-3D VERSION
+npm run render:nifty50-3d
+
+Expected output file:
+out/nifty-50-reel-pseudo3d.mp4
