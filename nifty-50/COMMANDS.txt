@@ -1,7 +1,7 @@
 NIFTY 50 REEL — COMMANDS
 Run these in VS Code terminal, inside the Remotion-videos folder.
-2D version rewritten in reference style: cream background, big numbers,
-dot-grid weightage, no captions, very little text.
+2D version: Vox dotted background, chapter headers, single-word captions,
+exact word-level audio sync (Whisper timings in nifty-50/code/word-timings.json).
 
 STEP 1 — GET THE LATEST CODE
 git pull
@@ -14,7 +14,10 @@ node nifty-50/code/copy-assets.mjs
 
 Expected result: "Done. Assets ready in public/nifty-50/"
 
-STEP 4 — RENDER THE 2D VERSION
+STEP 4 — PREVIEW IN STUDIO (optional, select Nifty50Reel2D)
+npm run studio
+
+STEP 5 — RENDER THE 2D VERSION
 npm run render:nifty50-2d
 
 Expected output file:

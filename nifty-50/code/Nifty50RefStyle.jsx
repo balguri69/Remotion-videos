@@ -1,14 +1,26 @@
-// Nifty 50 reel — 2D reference-style rewrite (2026-12-29).
-// Style: TradingGain cream layout + ByteMonk giant-number/diagram discipline
-// + dot-grid weightage. NO caption track. 2-7 words per scene.
-// One consistent white-card system everywhere. Gentle fades only.
+// Nifty 50 reel — 2D merged reference style (2026-12-29).
+// Merge: Jhunjhunwala/TradingGain cream sparse layout + Coke-vs-Pepsi
+// chapter headers/progress segments, single-word captions, left-vs-right
+// comparisons, counting numbers. Background: Vox dotted paper theme
+// (borrowed from reel-finance-01 Vox, that video itself untouched).
+// EXACT SYNC: scene boundaries + reveals timed to Whisper word-level
+// timestamps of Mukesh's voiceover (see word-timings.json; faster-whisper
+// small, chunked, English mode for Tenglish speech, script-corrected).
+// Single-word captions show the current spoken word at ~78% height.
 import React from 'react';
 import {
   AbsoluteFill, Audio, Img, interpolate, spring, staticFile, useCurrentFrame, useVideoConfig,
 } from 'remotion';
 import {SCENES, FPS} from './scenes';
+import WORDS from './word-timings.json';
 
-const CREAM = '#F3F2EA';
+// Scene start times from Whisper word timestamps (exact spoken phrases).
+const STARTS = [0,10.2,17.0,27.0,34.56,43.76,51.0,60.0,69.38,76.02,86.62,105.4,120.0,138.8,148.34,164.28,169.34,175.92,185.28,195.1,201.73];
+// Coke-vs-Pepsi style chapters: [firstScene, label]
+const CHAPTERS = [[0,'01 · NIFTY ANTE ENTI?'],[3,'02 · WEIGHTAGE'],[5,'03 · SELECTION'],[9,'04 · SECTORS'],[12,'05 · TOP COMPANIES'],[15,'06 · INVEST CHEYALA?']];
+const chapterOf = (idx) => { let c=0; CHAPTERS.forEach(([from],i)=>{ if(idx>=from) c=i; }); return c; };
+
+const CREAM = '#F7F3EA'; // Vox paper
 const INK = '#171717';
 const GREY = '#6f6f68';
 const BLUE = '#3B2FD6';
@@ -161,26 +173,26 @@ const Icon = ({kind, size = 260, color = BLUE}) => {
 
 /* ---------- scenes (index = SCENES order, timings reused) ---------- */
 const SECTORS = [
-  {label: 'Financial Services', pct: 39.18, color: GREEN, at: 1.0},
-  {label: 'Oil, Gas & Fuels', pct: 9.15, color: BLUE, at: 3.4},
-  {label: 'IT', pct: 7.91, color: OLIVE, at: 5.7},
-  {label: 'Automobiles', pct: 6.41, color: GOLD, at: 7.4},
-  {label: 'FMCG', pct: 5.44, color: '#8a5cf6', at: 8.8},
-  {label: 'Healthcare', pct: 4.52, color: '#e07b39', at: 10.2},
+  {label: 'Financial Services', pct: 39.18, color: GREEN, at: 1.26},
+  {label: 'Oil, Gas & Fuels', pct: 9.15, color: BLUE, at: 4.94},
+  {label: 'IT', pct: 7.91, color: OLIVE, at: 8.42},
+  {label: 'Automobiles', pct: 6.41, color: GOLD, at: 11.04},
+  {label: 'FMCG', pct: 5.44, color: '#8a5cf6', at: 13.38},
+  {label: 'Healthcare', pct: 4.52, color: '#e07b39', at: 16.44},
 ];
 const TOP5 = [
-  {name: 'HDFC Bank', logo: 'hdfc.png', pct: 11.09, at: 0.4},
-  {name: 'ICICI Bank', logo: 'icici.png', pct: 9.99, at: 2.0},
-  {name: 'Reliance', logo: 'reliance.png', pct: 7.65, at: 3.6},
-  {name: 'Bharti Airtel', logo: 'airtel.png', pct: 5.40, at: 5.2},
-  {name: 'Larsen & Toubro', logo: 'lt.avif', pct: 4.07, at: 6.8},
+  {name: 'HDFC Bank', logo: 'hdfc.png', pct: 11.09, at: 2.6},
+  {name: 'ICICI Bank', logo: 'icici.png', pct: 9.99, at: 5.58},
+  {name: 'Reliance', logo: 'reliance.png', pct: 7.65, at: 8.86},
+  {name: 'Bharti Airtel', logo: 'airtel.png', pct: 5.40, at: 12.32},
+  {name: 'Larsen & Toubro', logo: 'lt.avif', pct: 4.07, at: 15.46},
 ];
 
 const SceneBody = ({index, t, frame, fps}) => {
   const wrap = {display: 'flex', flexDirection: 'column', alignItems: 'center', gap: 34, textAlign: 'center', width: '100%'};
   switch (index) {
     case 0: { // hook
-      const correction = t >= 3.7;
+      const correction = t >= 5.86; // word 'correction' 5.86s
       return (<div style={wrap}>
         <DashedLabel t={t}>Daily News</DashedLabel>
         <Italic t={t} at={0.2} size={64}>Nifty 50</Italic>
@@ -188,7 +200,7 @@ const SceneBody = ({index, t, frame, fps}) => {
         <PhotoCard src="nifty-index.jpg" t={t} at={0.7} height={400} />
         <div style={{
           fontFamily: SANS, fontWeight: 900, fontSize: 64, color: '#fff', borderRadius: 999,
-          padding: '18px 48px', background: correction ? RED : GREEN, ...fadeUp(t, 1.1),
+          padding: '18px 48px', background: correction ? RED : GREEN, ...fadeUp(t, 2.76),
         }}>{correction ? '▼ CORRECTION' : '▲ 200 POINTS'}</div>
       </div>);
     }
@@ -251,7 +263,7 @@ const SceneBody = ({index, t, frame, fps}) => {
             <div style={{fontFamily: SANS, fontWeight: 800, fontSize: 40, marginTop: 14}}>Reliance</div>
           </div>
         </div>
-        <div style={{fontFamily: SANS, fontWeight: 900, fontSize: 66, color: GREEN, ...fadeUp(t, 3.6)}}>NIFTY ▲</div>
+        <div style={{fontFamily: SANS, fontWeight: 900, fontSize: 66, color: GREEN, ...fadeUp(t, 4.94)}}>NIFTY ▲</div>
       </div>);
     case 5:
       return (<div style={wrap}>
@@ -273,7 +285,7 @@ const SceneBody = ({index, t, frame, fps}) => {
         <Italic t={t} at={0.35}>untayi</Italic>
         <Card style={{width: 800, textAlign: 'left', display: 'flex', flexDirection: 'column', gap: 40}}>
           {rows.map((r, i) => (
-            <div key={r} style={{display: 'flex', alignItems: 'center', gap: 30, ...fadeUp(t, 1 + i * 2.2)}}>
+            <div key={r} style={{display: 'flex', alignItems: 'center', gap: 30, ...fadeUp(t, [0.96, 3.3, 5.36][i])}}>
               <span style={{width: 76, height: 76, borderRadius: '50%', background: GREEN, color: '#fff', fontSize: 46, fontWeight: 900, display: 'flex', alignItems: 'center', justifyContent: 'center', fontFamily: SANS}}>✓</span>
               <span style={{fontFamily: SANS, fontWeight: 800, fontSize: 56}}>{r}</span>
             </div>
@@ -284,17 +296,17 @@ const SceneBody = ({index, t, frame, fps}) => {
     case 7:
       return (<div style={wrap}>
         <div style={{display: 'flex', gap: 40, alignItems: 'center'}}>
-          <Card accent={RED} style={{width: 360, opacity: interpolate(t, [1, 3], [1, 0.45], clamp), transform: `translateX(${interpolate(t, [1, 3], [0, -70], clamp)}px)`, ...fadeUp(t, 0.2)}}>
+          <Card accent={RED} style={{width: 360, opacity: interpolate(t, [4.34, 6], [1, 0.45], clamp), transform: `translateX(${interpolate(t, [4.34, 6], [0, -70], clamp)}px)`, ...fadeUp(t, 0.2)}}>
             <div style={{fontSize: 96}}>🏢</div>
             <div style={{fontFamily: SANS, fontWeight: 900, fontSize: 52, color: RED}}>REMOVE</div>
           </Card>
           <div style={{fontSize: 90, color: GREY, fontWeight: 900, fontFamily: SANS}}>⇄</div>
-          <Card accent={GREEN} style={{width: 360, transform: `translateX(${interpolate(t, [2.6, 4.4], [90, 0], clamp)}px)`, opacity: interpolate(t, [2.6, 3.4], [0, 1], clamp)}}>
+          <Card accent={GREEN} style={{width: 360, transform: `translateX(${interpolate(t, [8.68, 9.6], [90, 0], clamp)}px)`, opacity: interpolate(t, [8.68, 9.2], [0, 1], clamp)}}>
             <div style={{fontSize: 96}}>🏢</div>
             <div style={{fontFamily: SANS, fontWeight: 900, fontSize: 52, color: GREEN}}>ENTER</div>
           </Card>
         </div>
-        <div style={{display: 'flex', gap: 22, ...fadeUp(t, 4.6)}}>
+        <div style={{display: 'flex', gap: 22, ...fadeUp(t, 1.34)}}>
           {['Performance', 'Liquidity', 'Eligibility'].map((x) => (
             <span key={x} style={{fontFamily: SANS, fontWeight: 700, fontSize: 36, background: '#fff', borderRadius: 999, padding: '14px 30px', boxShadow: '0 12px 30px rgba(0,0,0,0.08)'}}>{x}</span>
           ))}
@@ -344,7 +356,7 @@ const SceneBody = ({index, t, frame, fps}) => {
       </div>);
     }
     case 11: {
-      const pct = countTo(t, 0.6, 2.6, 39.18);
+      const pct = countTo(t, 0.96, 5.2, 39.18); // fills to '39%' word at 6.1s rel
       return (<div style={wrap}>
         <Italic t={t}>okka sector eh</Italic>
         <div style={{fontFamily: SANS, fontWeight: 900, fontSize: 210, lineHeight: 1, color: GREEN, ...fadeUp(t, 0.3)}}>
@@ -376,7 +388,7 @@ const SceneBody = ({index, t, frame, fps}) => {
         </div>
       </div>);
     case 13: {
-      const pct = countTo(t, 2.2, 2.4, 28.73);
+      const pct = countTo(t, 3.4, 2.4, 28.73); // lands on '29' word 5.82s rel
       return (<div style={wrap}>
         <Italic t={t}>top 3 kalipi</Italic>
         <div style={{display: 'flex', gap: 36, ...fadeUp(t, 0.5)}}>
@@ -469,39 +481,57 @@ export const Nifty50Reel2DRefStyle = () => {
   const frame = useCurrentFrame();
   const {fps, durationInFrames} = useVideoConfig();
   const now = frame / fps;
-  const idx = Math.max(0, SCENES.findIndex((s) => now >= s.start && now < s.end));
-  const scene = SCENES[idx] || SCENES[SCENES.length - 1];
-  const t = now - scene.start;
-  const sceneDur = scene.end - scene.start;
+  let idx = 0;
+  STARTS.forEach((st, i) => { if (i < 20 && now >= st) idx = i; });
+  const t = now - STARTS[idx];
+  const sceneDur = STARTS[idx + 1] - STARTS[idx];
+  const chapter = chapterOf(idx);
+  const curWord = [...WORDS].reverse().find((w) => now >= w.start);
   const opacity = Math.min(
     interpolate(t, [0, 0.45], [0, 1], clamp),
     interpolate(t, [sceneDur - 0.45, sceneDur], [1, 0], clamp),
   );
   return (
     <AbsoluteFill style={{background: CREAM, fontFamily: SANS, color: INK, overflow: 'hidden'}}>
-      {/* faint grid + pale chart curve (every scene) */}
+      {/* Vox dotted paper theme (every scene) + pale chart curve */}
       <AbsoluteFill style={{
-        backgroundImage: 'linear-gradient(rgba(23,23,23,0.045) 2px, transparent 2px), linear-gradient(90deg, rgba(23,23,23,0.045) 2px, transparent 2px)',
-        backgroundSize: '72px 72px',
+        backgroundImage: 'radial-gradient(rgba(17,17,17,0.16) 3.2px, transparent 3.6px)',
+        backgroundSize: '46px 46px',
       }} />
       <svg viewBox="0 0 1080 1920" style={{position: 'absolute', inset: 0, width: '100%', height: '100%'}}>
         <path d="M-60 1620 C 260 1500, 420 1180, 640 1020 S 980 560, 1160 300"
           fill="none" stroke="rgba(23,23,23,0.10)" strokeWidth="46" strokeLinecap="round" />
       </svg>
-      {/* header + progress */}
-      <div style={{position: 'absolute', top: 54, left: 64, right: 64, display: 'flex', justifyContent: 'space-between', fontSize: 36, fontWeight: 800, letterSpacing: 2}}>
-        <span>Market Basics</span><span style={{color: GREY}}>NIFTY 50</span>
+      {/* chapter header + progress segments (Coke-vs-Pepsi style) */}
+      <div style={{position: 'absolute', top: 54, left: 64, right: 64, display: 'flex', justifyContent: 'space-between', fontSize: 38, fontWeight: 900, letterSpacing: 3}}>
+        <span>{CHAPTERS[chapter][1]}</span><span style={{color: GREY}}>NIFTY 50</span>
       </div>
-      <div style={{position: 'absolute', top: 122, left: 64, right: 64, height: 8, borderRadius: 999, background: 'rgba(23,23,23,0.12)'}}>
-        <div style={{height: '100%', borderRadius: 999, background: BLUE, width: `${(frame / durationInFrames) * 100}%`}} />
+      <div style={{position: 'absolute', top: 124, left: 64, right: 64, display: 'flex', gap: 14}}>
+        {CHAPTERS.map((_, i) => (
+          <div key={i} style={{flex: 1, height: 10, borderRadius: 999, background: i <= chapter ? BLUE : 'rgba(23,23,23,0.14)'}} />
+        ))}
       </div>
+      {(idx === 9 || idx === 10 || idx === 12) && (
+        <div style={{position: 'absolute', top: 168, left: 64, fontSize: 34, color: GREY, fontWeight: 700, letterSpacing: 1}}>
+          Data as of 30 Nov 2026
+        </div>
+      )}
       {/* scene */}
       <div style={{
-        position: 'absolute', top: 230, left: 70, right: 70, bottom: 300,
+        position: 'absolute', top: 230, left: 70, right: 70, bottom: 400,
         display: 'flex', alignItems: 'center', justifyContent: 'center', opacity,
       }}>
         <SceneBody index={idx} t={t} frame={frame} fps={fps} />
       </div>
+      {/* single-word caption, lower area ~78% (Coke-vs-Pepsi style) */}
+      {curWord && (
+        <div style={{position: 'absolute', top: 1555, left: 0, right: 0, display: 'flex', justifyContent: 'center'}}>
+          <span style={{
+            fontFamily: SANS, fontWeight: 900, fontSize: 62, letterSpacing: 2, textTransform: 'uppercase',
+            color: '#fff', background: INK, borderRadius: 18, padding: '12px 36px',
+          }}>{curWord.word}</span>
+        </div>
+      )}
       {/* footer */}
       <div style={{position: 'absolute', bottom: 56, left: 0, right: 0, textAlign: 'center', fontSize: 32, color: GREY}}>
         Education only · Not financial advice
