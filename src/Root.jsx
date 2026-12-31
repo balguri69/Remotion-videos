@@ -14,6 +14,7 @@ import {Nifty50Reel, Nifty50ReelPseudo3D} from '../nifty-50/code/Nifty50';
 import {Nifty50Reel2DRefStyle as Nifty50Reel2D} from '../nifty-50/code/Nifty50RefStyle';
 import {DURATION_IN_FRAMES as NIFTY_DURATION, FPS as NIFTY_FPS} from '../nifty-50/code/scenes';
 import {RbiRepoRate, DURATION_IN_FRAMES as RBI_DURATION, FPS as RBI_FPS} from '../rbi-repo-rate/code/RbiRepoRate';
+import {RbiRepoRateCamera} from '../rbi-repo-rate/code/RbiRepoRateCamera';
 
 export const Root = () => {
   return (
@@ -77,6 +78,14 @@ export const Root = () => {
       <Composition
         id="RbiRepoRate"
         component={RbiRepoRate}
+        durationInFrames={RBI_DURATION}
+        fps={RBI_FPS}
+        width={1080}
+        height={1920}
+      />
+      <Composition
+        id="RbiRepoRateCamera"
+        component={RbiRepoRateCamera}
         durationInFrames={RBI_DURATION}
         fps={RBI_FPS}
         width={1080}

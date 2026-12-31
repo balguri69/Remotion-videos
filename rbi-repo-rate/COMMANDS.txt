@@ -42,3 +42,18 @@ NOTES
 -----
 - Run step 3 again whenever you change images or voiceover.
 - Do not run npm audit fix --force.
+
+6. CAMERA VERSION - COMPARE BOTH, THEN DECIDE PUBLISH
+------------------------------------------------------
+Old version composition:
+RbiRepoRate
+Camera version composition:
+RbiRepoRateCamera
+Render old version:
+npm run render:rbi-repo-rate
+Render camera version:
+npm run render:rbi-repo-rate-camera
+Old output:
+out/rbi-repo-rate.mp4
+Camera output:
+out/rbi-repo-rate-camera.mp4

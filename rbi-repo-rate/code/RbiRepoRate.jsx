@@ -1,7 +1,7 @@
 import React, {useEffect, useState} from 'react';
 import {
   AbsoluteFill, Audio, Img, Sequence, continueRender, delayRender,
-  interpolate, spring, staticFile, useCurrentFrame, useVideoConfig,
+  Easing, interpolate, spring, staticFile, useCurrentFrame, useVideoConfig,
 } from 'remotion';
 
 // RBI Repo Rate — Angel One infographic discipline + @adibuildz story spine
@@ -710,21 +710,50 @@ const Visual = ({kind, manifest}) => {
   }
 };
 
-const Scene = ({scene, manifest, index}) => {
+// ---- Camera version (@adibuildz grammar): pan across canvas, push-in,
+// pull-back, parallax. No whip/roll. Identity when camera=false. ----
+const CAMERA_MOVES = {
+  hook:'push', shortage:'push', definition:'push', inflation:'push',
+  question:'push', oil:'push', notcomplete:'push', slowactivity:'push',
+  flow:'panR', interest:'panR', passon:'panR', homeloan:'panR',
+  borrowers:'panR', twotypes:'panR', chain:'panR',
+  demandsupply:'panDown', cooling:'panDown', prices:'panDown',
+  spending:'panDown', money:'panDown', demandpull:'panDown',
+  fuel:'follow', costup:'pushPan', rbiaction:'pushPan', cools:'pushPan',
+  balance:'pull', ending:'pull', objective:'pull', stability:'pull',
+  growth:'pull', gradual:'pull', pressure:'pull',
+};
+const cameraFor = (visual, t, dur) => {
+  const move = CAMERA_MOVES[visual] || 'push';
+  const D = Math.max(1.2, Math.min(dur || 4, 5));
+  const io = {easing: Easing.inOut(Easing.cubic), ...clamp};
+  const out = {easing: Easing.out(Easing.cubic), ...clamp};
+  switch (move) {
+    case 'pull': return {x:0, y:interpolate(t,[0,D],[14,-6],out), scale:interpolate(t,[0,D],[1.09,1.015],out)};
+    case 'panR': return {x:interpolate(t,[0,Math.min(D,2.2)],[26,-26],io), y:0, scale:1.055};
+    case 'panDown': return {x:0, y:interpolate(t,[0,Math.min(D,2.6)],[28,-28],io), scale:1.055};
+    case 'follow': return {x:interpolate(t,[0,D],[34,-34],io), y:0, scale:1.06};
+    case 'pushPan': return {x:interpolate(t,[0,D],[18,-18],io), y:interpolate(t,[0,D],[8,-10],out), scale:interpolate(t,[0,D],[1.02,1.085],out)};
+    default: return {x:0, y:interpolate(t,[0,D],[10,-14],out), scale:interpolate(t,[0,D],[1.015,1.09],out)};
+  }
+};
+
+const Scene = ({scene, manifest, index, camera = false, durSec = 4}) => {
   const t = useT();
   const [, chapter, before, key, after, visual, keyColor] = scene;
   const chapterNum = Number(chapter);
   const fadeIn = interpolate(t, [0, 0.35], [0, 1], clamp);
   const slide = interpolate(t, [0, 0.5], [60, 0], clamp);
+  const cam = camera ? cameraFor(visual, t, durSec) : {x: 0, y: 0, scale: 1};
   return (
     <AbsoluteFill style={{
       backgroundColor: '#0b1226',
       backgroundImage: 'radial-gradient(circle, rgba(255,255,255,0.16) 3px, transparent 3.5px)',
-      backgroundSize: '46px 46px',
+      backgroundSize: '46px 46px', backgroundPosition: `${cam.x * 0.35}px ${cam.y * 0.35}px`,
       fontFamily: 'Arial, Helvetica, sans-serif', opacity: fadeIn,
     }}>
       {/* Numbered chapter + progress (Coke vs Pepsi) */}
-      <div style={{position: 'absolute', top: 64, left: 64, right: 64}}>
+      <div style={{position: 'absolute', top: 64, left: 64, right: 64, transform: `translate(${cam.x * 0.5}px, ${cam.y * 0.5}px)`}}>
         <div style={{display: 'flex', gap: 12}}>
           {CHAPTERS.map((c, i) => (
             <div key={c} style={{
@@ -742,7 +771,7 @@ const Scene = ({scene, manifest, index}) => {
         position: 'absolute', left: 54, right: 54, top: 250, bottom: 190,
         background: '#f7f9ff', borderRadius: 44, padding: '56px 44px', boxSizing: 'border-box',
         display: 'flex', flexDirection: 'column', alignItems: 'center',
-        boxShadow: '0 40px 90px rgba(0,0,0,0.45)', transform: `translateY(${slide}px)`,
+        boxShadow: '0 40px 90px rgba(0,0,0,0.45)', transform: `translate(${cam.x}px, ${slide + cam.y}px) scale(${cam.scale})`,
       }}>
         <div style={{textAlign: 'center', lineHeight: 1.08}}>
           <span style={{fontSize: 66, fontWeight: 900, color: INK}}>{before} </span>
@@ -757,13 +786,13 @@ const Scene = ({scene, manifest, index}) => {
       </div>
       <div style={{
         position: 'absolute', bottom: 72, left: 0, right: 0, textAlign: 'center',
-        color: 'rgba(255,255,255,0.55)', fontSize: 28, fontWeight: 700, letterSpacing: 4,
+        color: 'rgba(255,255,255,0.55)', fontSize: 28, fontWeight: 700, letterSpacing: 4, transform: `translate(${cam.x * 0.5}px, ${cam.y * 0.5}px)`,
       }}>RBI · REPO RATE · {index + 1}/{SCENES.length}</div>
     </AbsoluteFill>
   );
 };
 
-export const RbiRepoRate = () => {
+export const RbiRepoRateBase = ({camera = false}) => {
   const manifest = useManifest();
   const audio = manifest && manifest.audio;
   return (
@@ -774,10 +803,12 @@ export const RbiRepoRate = () => {
         const end = i + 1 < SCENES.length ? Math.round(SCENES[i + 1][0] * FPS) : DURATION_IN_FRAMES;
         return (
           <Sequence key={i} from={start} durationInFrames={Math.max(1, end - start)}>
-            <Scene scene={scene} manifest={manifest} index={i} />
+            <Scene scene={scene} manifest={manifest} index={i} camera={camera} durSec={(end - start) / FPS} />
           </Sequence>
         );
       })}
     </AbsoluteFill>
   );
 };
+
+export const RbiRepoRate = () => <RbiRepoRateBase camera={false} />;

@@ -19,7 +19,8 @@
     "render:nifty50": "remotion render src/index.js Nifty50Reel out/nifty-50-reel.mp4",
     "render:nifty50-2d": "remotion render src/index.js Nifty50Reel2D out/nifty-50-reel-2d.mp4",
     "render:nifty50-3d": "remotion render src/index.js Nifty50ReelPseudo3D out/nifty-50-reel-pseudo3d.mp4",
-    "render:rbi-repo-rate": "remotion render src/index.js RbiRepoRate out/rbi-repo-rate.mp4"
+    "render:rbi-repo-rate": "remotion render src/index.js RbiRepoRate out/rbi-repo-rate.mp4",
+    "render:rbi-repo-rate-camera": "remotion render src/index.js RbiRepoRateCamera out/rbi-repo-rate-camera.mp4"
   },
   "version": "1.0.0"
 }
