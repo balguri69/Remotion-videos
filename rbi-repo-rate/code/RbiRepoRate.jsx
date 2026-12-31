@@ -176,9 +176,9 @@ const Gauge = ({to = 0.8, color = BLUE, label = 'REPO RATE', delay = 0}) => {
   );
 };
 
-const Cursor = ({x, y, delay = 0}) => {
+const Cursor = ({x, y, delay = 0, instant = false}) => {
   const t = useT();
-  const g = grow(t, delay, 0.8);
+  const g = instant ? 1 : grow(t, delay, 0.8);
   const click = t > delay + 0.8 ? 1 - 0.25 * Math.max(0, Math.sin((t - delay - 0.8) * 10)) * Math.exp(-(t - delay - 0.8) * 3) : 1;
   return (
     <div style={{
@@ -190,7 +190,7 @@ const Cursor = ({x, y, delay = 0}) => {
       </svg>
       {t > delay + 0.8 && t < delay + 1.6 ? (
         <div style={{
-          position: 'absolute', left: -26, top: -26, width: 90, height: 90, borderRadius: '50%',
+          position: 'absolute', left: -31, top: -39, width: 90, height: 90, borderRadius: '50%',
           border: `6px solid ${BLUE}`, opacity: 1 - (t - delay - 0.8) / 0.8,
           transform: `scale(${0.4 + (t - delay - 0.8)})`,
         }} />
@@ -202,18 +202,26 @@ const Cursor = ({x, y, delay = 0}) => {
 const Slider = ({label, to = 0.8, color = RED, delay = 0}) => {
   const t = useT();
   const g = grow(t, delay + 0.7, 1.2);
+  const frac = 0.25 + (to - 0.25) * g;
+  // Track geometry (fixed): label 44px line + 18px margin = track top 62,
+  // track height 26 -> centre y = 75. Handle centre x = 660 * frac.
+  // Cursor SVG tip is at (14, 6) inside its 72px box, so offset by that:
+  // tip lands exactly on the handle centre and drags with it.
+  const arrive = grow(t, delay, 0.7);
+  const tipX = 660 * frac + (1 - arrive) * 260;
+  const tipY = 75 + (1 - arrive) * 300;
   return (
     <div style={{width: 660, position: 'relative'}}>
-      <div style={{fontSize: 36, fontWeight: 800, color: INK, marginBottom: 18}}>{label}</div>
+      <div style={{fontSize: 36, lineHeight: '44px', fontWeight: 800, color: INK, marginBottom: 18}}>{label}</div>
       <div style={{height: 26, background: PALE, borderRadius: 999, position: 'relative'}}>
-        <div style={{height: '100%', width: `${(0.25 + (to - 0.25) * g) * 100}%`, background: color, borderRadius: 999}} />
+        <div style={{height: '100%', width: `${frac * 100}%`, background: color, borderRadius: 999}} />
         <div style={{
-          position: 'absolute', top: -22, left: `calc(${(0.25 + (to - 0.25) * g) * 100}% - 35px)`,
-          width: 70, height: 70, borderRadius: '50%', background: '#fff', border: `7px solid ${color}`,
+          position: 'absolute', top: -22, left: `calc(${frac * 100}% - 35px)`,
+          width: 70, height: 70, boxSizing: 'border-box', borderRadius: '50%', background: '#fff', border: `7px solid ${color}`,
           boxShadow: '0 10px 24px rgba(0,0,0,0.3)',
         }} />
       </div>
-      <Cursor x={110 + 500 * to} y={-10} delay={delay} />
+      <Cursor x={tipX - 14} y={tipY - 6} delay={delay} instant />
     </div>
   );
 };
@@ -330,22 +338,66 @@ const Pump = ({delay = 0}) => {
     </div>
   );
 };
-const CoinFlow = ({from, to, color = BLUE, delay = 0}) => {
+
+// Logo as the node identity in flow diagrams (Mukesh: logo hero, tiny label under)
+const LogoNode = ({manifest, name, label, color, delay = 0, size = 215}) => (
+  <div style={{display: 'flex', flexDirection: 'column', alignItems: 'center', gap: 10}}>
+    <LogoCard manifest={manifest} name={name} label={label} color={color} delay={delay} size={size} />
+    <div style={{fontSize: 28, fontWeight: 800, letterSpacing: 3, color: GREY}}>{label}</div>
+  </div>
+);
+// Generic "bank" = the three supplied bank logos together, not text
+const BankNode = ({manifest, delay = 0}) => {
+  const t = useT();
+  return (
+    <div style={{display: 'flex', flexDirection: 'column', alignItems: 'center', gap: 10}}>
+      <div style={{
+        display: 'flex', gap: 10, background: '#fff', borderRadius: 28, padding: 16,
+        border: `4px solid ${BLUE}`, boxShadow: '0 24px 50px rgba(0,0,0,0.35)',
+        transform: `scale(${pop(t, delay)}) translateY(${Math.sin(t * 2 + 1) * 6}px)`,
+      }}>
+        {[['sbi', 'SBI', BLUE], ['hdfc', 'HDFC', '#004c8f'], ['icici', 'ICICI', '#b02a30']].map(([name, label, color]) => {
+          const file = manifest && manifest.images && manifest.images[name];
+          return (
+            <div key={name} style={{
+              width: 84, height: 76, borderRadius: 16, border: `3px solid ${color}`,
+              display: 'flex', alignItems: 'center', justifyContent: 'center', overflow: 'hidden', padding: 8, boxSizing: 'border-box',
+            }}>
+              {file
+                ? <Img src={staticFile(`rbi-repo-rate/${file}`)} style={{maxWidth: '100%', maxHeight: '100%', objectFit: 'contain'}} />
+                : <div style={{fontSize: 30, fontWeight: 900, color}}>{label}</div>}
+            </div>
+          );
+        })}
+      </div>
+      <div style={{fontSize: 28, fontWeight: 800, letterSpacing: 3, color: GREY}}>BANKS</div>
+    </div>
+  );
+};
+// Customers = animated people icons, not a text box
+const CustomersNode = ({delay = 0, label = 'CUSTOMERS'}) => (
+  <div style={{display: 'flex', flexDirection: 'column', alignItems: 'center', gap: 4, width: 260}}>
+    <div style={{transform: 'scale(0.82)', height: 140, display: 'flex', alignItems: 'flex-start'}}><People delay={delay} count={3} /></div>
+    <div style={{fontSize: 28, fontWeight: 800, letterSpacing: 3, color: GREY}}>{label}</div>
+  </div>
+);
+// Flow between two visual nodes with a flipping coin travelling across
+const Flow = ({left, right, color = BLUE, delay = 0, coin = '₹'}) => {
   const t = useT();
   const g = grow(t, delay, 1.6);
   return (
-    <div style={{display: 'flex', alignItems: 'center', gap: 26}}>
-      <Pill color={INK} delay={delay}>{from}</Pill>
-      <div style={{position: 'relative', width: 230, height: 90}}>
+    <div style={{display: 'flex', alignItems: 'center', gap: 18}}>
+      {left}
+      <div style={{position: 'relative', width: 150, height: 90, flexShrink: 0}}>
         <div style={{position: 'absolute', top: 40, width: '100%', borderTop: `8px dashed ${color}`}} />
         <div style={{
-          position: 'absolute', left: `${g * 82}%`, top: 0, width: 84, height: 84, borderRadius: '50%',
+          position: 'absolute', left: `${g * 44}%`, top: 0, width: 84, height: 84, borderRadius: '50%',
           background: '#f6c343', border: '6px solid #d99a16', color: '#7a5200', fontSize: 46, fontWeight: 900,
           display: 'flex', alignItems: 'center', justifyContent: 'center',
           transform: `rotateY(${t * 240}deg)`,
-        }}>₹</div>
+        }}>{coin}</div>
       </div>
-      <Pill color={color} delay={delay + 0.2}>{to}</Pill>
+      {right}
     </div>
   );
 };
@@ -536,20 +588,34 @@ const Visual = ({kind, manifest}) => {
       <Row><LogoCard manifest={manifest} name="sbi" label="SBI" color={BLUE} />
         <LogoCard manifest={manifest} name="hdfc" label="HDFC" color="#004c8f" delay={0.2} />
         <LogoCard manifest={manifest} name="icici" label="ICICI" color="#b02a30" delay={0.4} /></Row>
-      <CoinFlow from="BANKS" to="MONEY?" delay={0.8} /></Col>;
+      <Flow delay={0.8} left={<BankNode manifest={manifest} delay={0.8} />}
+        right={<Col gap={10}><Bag delay={1} /><div style={{fontSize: 28, fontWeight: 800, letterSpacing: 3, color: GREY}}>MONEY?</div></Col>} /></Col>;
     case 'shortage': return <Col><LogoCard manifest={manifest} name="sbi" label="SBI" color={BLUE} size={300} />
       <Gauge to={0.16} color={RED} label="FUNDS" delay={0.4} /><Pill color={RED} delay={1}>SHORTAGE</Pill></Col>;
     case 'flow': return <Col><Doc label="SECURITIES" />
-      <CoinFlow from="SBI" to="RBI" delay={0.7} /><CoinFlow from="RBI" to="SBI ₹" color={GREEN} delay={2} /></Col>;
-    case 'interest': return <Col><CoinFlow from="SBI" to="RBI" delay={0.3} />
+      <Flow delay={0.7} coin="📄"
+        left={<LogoNode manifest={manifest} name="sbi" label="SBI" color={BLUE} delay={0.7} />}
+        right={<LogoNode manifest={manifest} name="rbi" label="RBI" color={INK} delay={0.9} />} />
+      <Flow delay={2} color={GREEN}
+        left={<LogoNode manifest={manifest} name="rbi" label="RBI" color={INK} delay={2} />}
+        right={<LogoNode manifest={manifest} name="sbi" label="SBI" color={BLUE} delay={2.2} />} /></Col>;
+    case 'interest': return <Col><Flow delay={0.3}
+        left={<LogoNode manifest={manifest} name="sbi" label="SBI" color={BLUE} delay={0.3} size={240} />}
+        right={<LogoNode manifest={manifest} name="rbi" label="RBI" color={INK} delay={0.5} size={240} />} />
       <div style={{fontSize: 150, fontWeight: 900, color: BLUE, transform: `scale(${pop(t, 1)})`}}>%</div>
       <Pill delay={1.3}>INTEREST PAYMENT</Pill></Col>;
     case 'definition': return <Col><Gauge to={0.62} delay={0.3} />
-      <Pill delay={1.2}>RBI → COMMERCIAL BANKS</Pill></Col>;
-    case 'costup': return <Col><Slider label="REPO RATE" to={0.85} delay={0.3} />
+      <Flow delay={1.2}
+        left={<LogoNode manifest={manifest} name="rbi" label="RBI" color={INK} delay={1.2} size={200} />}
+        right={<BankNode manifest={manifest} delay={1.4} />} /></Col>;
+    case 'costup': return <Col><BankNode manifest={manifest} delay={0.1} />
+      <Slider label="REPO RATE" to={0.85} delay={0.3} />
       <Bar label="BANK BORROWING COST" to={0.88} color={RED} delay={1.4} value="↑" /></Col>;
-    case 'passon': return <Col><CoinFlow from="BANKS" to="CUSTOMERS" color={RED} delay={0.3} />
-      <People delay={0.9} /></Col>;
+    case 'passon': return <Col>
+      <Flow delay={0.3} color={RED}
+        left={<BankNode manifest={manifest} delay={0.3} />}
+        right={<CustomersNode delay={0.6} />} />
+      <PriceTag price="COST ↑" delay={1.4} /></Col>;
     case 'loans': return <Col><Row><House scale={0.95} /><Car scale={0.95} delay={0.2} /><Shop delay={0.4} /></Row>
       <Row><PriceTag price="HOME %" delay={0.8} /><PriceTag price="CAR %" delay={1} /><PriceTag price="BIZ %" delay={1.2} /></Row></Col>;
     case 'money': return <Col><People delay={0.2} />
@@ -565,8 +631,13 @@ const Visual = ({kind, manifest}) => {
     case 'inflation': return <Col><BigArrow color={RED} dir={1} delay={0.3} label="PRICES ↑" />
       <Pill color={RED} delay={1.2}>GOODS + SERVICES</Pill></Col>;
     case 'rbiaction': return <Col><BuildingPhoto manifest={manifest} height={380} />
-      <Slider label="REPO RATE" to={0.88} color={BLUE} delay={0.7} /></Col>;
-    case 'homeloan': return <Col><House scale={1.5} /><CoinFlow from="BANK" to="HOME LOAN" delay={0.8} /></Col>;
+      <Row gap={30}><LogoNode manifest={manifest} name="rbi" label="RBI" color={INK} delay={0.5} size={190} />
+        <div style={{width: 475, height: 95, overflow: 'visible'}}><div style={{transform: 'scale(0.72)', transformOrigin: '0 0'}}>
+          <Slider label="REPO RATE" to={0.88} color={BLUE} delay={0.7} /></div></div></Row></Col>;
+    case 'homeloan': return <Col><House scale={1.5} />
+      <Flow delay={0.8}
+        left={<BankNode manifest={manifest} delay={0.8} />}
+        right={<CustomersNode delay={1.1} label="HOME LOAN" />} /></Col>;
     case 'emi': return <Col><Calendar delay={0.3} /><Row><House scale={0.8} delay={0.8} /><Car scale={0.8} delay={1} /></Row></Col>;
     case 'postpone': return <Col><Clock delay={0.2} />
       <Row><House scale={0.85} delay={0.6} /><Car scale={0.85} delay={0.8} drive={false} />
@@ -581,10 +652,14 @@ const Visual = ({kind, manifest}) => {
       <Factory delay={1} /></Col>;
     case 'gradual': return <Col><GrowthLine color={GREEN} down delay={0.3} />
       <Pill color={GREEN} delay={1.2}>STEP BY STEP</Pill></Col>;
-    case 'fd': return <Row gap={44}>
+    case 'fd': return <Col gap={30}><BankNode manifest={manifest} delay={0.1} /><Row gap={44}>
       <Col gap={24}><Doc label="NEW FD" /><PriceTag price="RETURNS ↑" delay={0.9} color={GREEN} /></Col>
-      <Col gap={24}><Doc label="OLD FD" delay={0.4} /><Pill color={GREY} delay={1.2}>NO CHANGE</Pill></Col></Row>;
-    case 'borrowers': return <Col><People delay={0.2} /><BigArrow color={RED} dir={1} delay={0.7} label="EMI ↑" /></Col>;
+      <Col gap={24}><Doc label="OLD FD" delay={0.4} /><Pill color={GREY} delay={1.2}>NO CHANGE</Pill></Col></Row></Col>;
+    case 'borrowers': return <Col>
+      <Flow delay={0.2} color={RED}
+        left={<BankNode manifest={manifest} delay={0.2} />}
+        right={<CustomersNode delay={0.5} label="BORROWERS" />} />
+      <BigArrow color={RED} dir={1} delay={0.9} label="EMI ↑" /></Col>;
     case 'question': return <Col><div style={{
         fontSize: 300, fontWeight: 900, color: BLUE,
         transform: `scale(${pop(t, 0.2)}) rotate(${Math.sin(t * 3) * 6}deg)`,
