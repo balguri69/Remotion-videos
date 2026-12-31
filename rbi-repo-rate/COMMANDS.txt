@@ -1,0 +1,44 @@
+RBI REPO RATE VIDEO - COMMANDS
+==============================
+Composition: RbiRepoRate (1080x1920, about 4 min 19 sec)
+Style: Angel One infographic + adibuildz + Coke vs Pepsi chapters.
+No captions. Dynamic code objects + your 5 images.
+
+IMPORTANT FIRST - YOUR IMAGES AND VOICEOVER
+------------------------------------------
+Your rbi-repo-rate/Img folder is only on your Mac (U = untracked).
+The code Muse pushed does not touch that folder, so git pull is safe.
+Put your voiceover file inside the rbi-repo-rate folder and name it:
+voiceover.wav
+(or voiceover.mp3 / voiceover.m4a - all work)
+Then run the copy-assets command below. It copies your 5 images and
+the voiceover into public/rbi-repo-rate/ for Remotion.
+If voiceover is missing, preview still works but silent.
+
+1. PULL LATEST CODE (VS Code terminal, repository root)
+-------------------------------------------------------
+git pull
+
+2. INSTALL (only first time / if packages changed)
+--------------------------------------------------
+npm install
+
+3. COPY YOUR IMAGES + VOICEOVER
+-------------------------------
+node rbi-repo-rate/code/copy-assets.mjs
+
+4. PREVIEW IN STUDIO
+--------------------
+npm run studio
+Then open composition: RbiRepoRate
+
+5. RENDER FINAL VIDEO
+---------------------
+npm run render:rbi-repo-rate
+Output file:
+out/rbi-repo-rate.mp4
+
+NOTES
+-----
+- Run step 3 again whenever you change images or voiceover.
+- Do not run npm audit fix --force.
