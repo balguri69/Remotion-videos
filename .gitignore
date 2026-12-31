@@ -4,3 +4,6 @@ out/
 public/reel-finance-01/photos/
 build/
 public/nifty-50/
+.venv/
+__pycache__/
+*.pyc
